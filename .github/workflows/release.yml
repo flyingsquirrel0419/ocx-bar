@@ -55,6 +55,18 @@ jobs:
         run: lipo -create artifacts/OCXBar-arm64/OCXBar-arm64 artifacts/OCXBar-x86_64/OCXBar-x86_64 -output OCXBar-universal
       - name: Package DMG
         run: ./script/package_dmg.sh "$PWD/OCXBar-universal" "$PWD/release"
+      - name: Prepare release notes
+        run: |
+          {
+            echo "OCX Bar is a companion for an existing opencodex installation; it does not bundle or replace ocx."
+            echo
+            if [[ -n "$SIGNING_IDENTITY" ]]; then
+              echo "This DMG is Developer ID signed and notarized."
+            else
+              echo "This DMG is ad-hoc signed and is not notarized. macOS may require explicit approval when opening a downloaded copy."
+            fi
+          } > release-notes.md
       - uses: softprops/action-gh-release@v3
         with:
           files: release/OCX-Bar-universal.dmg
+          body_path: release-notes.md
