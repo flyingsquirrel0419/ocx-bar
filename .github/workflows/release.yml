@@ -15,11 +15,11 @@ jobs:
             arch: x86_64
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: ./script/test.sh
       - run: swift build -c release
       - run: cp "$(swift build -c release --show-bin-path)/OCXBar" "OCXBar-${{ matrix.arch }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: OCXBar-${{ matrix.arch }}
           path: OCXBar-${{ matrix.arch }}
@@ -38,8 +38,8 @@ jobs:
       P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
       KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
       - name: Import signing certificate
@@ -55,6 +55,6 @@ jobs:
         run: lipo -create artifacts/OCXBar-arm64/OCXBar-arm64 artifacts/OCXBar-x86_64/OCXBar-x86_64 -output OCXBar-universal
       - name: Package DMG
         run: ./script/package_dmg.sh "$PWD/OCXBar-universal" "$PWD/release"
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: release/OCX-Bar-universal.dmg
